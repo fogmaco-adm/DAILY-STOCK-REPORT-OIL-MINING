@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Laporan Stock Taking</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; background-color: #f4f4f9; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        h2 { color: #333; }
+    </style>
+</head>
+<body>
+    <h2>LAPORAN STOCK TAKING OIL & GREASE</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Nama Barang</th>
+                <th>Awal</th>
+                <th>Masuk</th>
+                <th>Keluar</th>
+                <th>Sisa Stok</th>
+                <th>Unit</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in stok %}
+            <tr>
+                <td>{{ item.nama }}</td>
+                <td>{{ item.awal }}</td>
+                <td>{{ item.masuk }}</td>
+                <td>{{ item.keluar }}</td>
+                <td><strong>{{ item.sisa }}</strong></td>
+                <td>{{ item.unit }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
