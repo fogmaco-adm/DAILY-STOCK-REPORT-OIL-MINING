@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input {{ nama_kategori }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .form-container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        label { font-weight: bold; margin-top: 15px; display: block; color: #555; }
+        input, select { width: 100%; padding: 12px; margin-top: 5px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 15px; }
+        button { width: 100%; padding: 14px; background-color: #28a745; color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        button:hover { background-color: #218838; }
+        .back-link { display: block; text-align: center; margin-top: 20px; text-decoration: none; color: #007bff; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Data {{ nama_kategori }}</h2>
+        
+        <form method="POST">
+            <!-- 1. Form Tanggal -->
+            <label>Tanggal Stock Taking:</label>
+            <input type="date" name="tanggal" id="inputTanggal" required onchange="munculkanShift()">
+
+            <!-- 2. Form Shift -->
+            <div id="bungkusShift" style="display: none;">
+                <label>Pilih Shift:</label>
+                <select name="shift" id="inputShift" required onchange="munculkanSisaForm()">
+                    <option value="" disabled selected>-- Pilih Shift --</option>
+                    <option value="Shift 1">Shift 1</option>
+                    <option value="Shift 2">Shift 2</option>
+                </select>
+            </div>
+
+            <!-- 3. Sisa Form (Termasuk List Tangki, Tinggi Tera, dan Stock Fisik) -->
+            <div id="bungkusSisaForm" style="display: none;">
+                
+                <!-- Pilihan Tangki Dropdown -->
+                <label>Pilih ID Tangki / Lokasi:</label>
+                <select name="tangki" required>
+                    <option value="" disabled selected>-- Pilih Tangki --</option>
+                    <option value="FT020-0057">FT020-0057</option>
+                    <option value="FT020-0073">FT020-0073</option>
+                    <option value="FT020-0084">FT020-0084</option>
+                    <option value="FT020-0085">FT020-0085</option>
+                    <option value="FT020-0087">FT020-0087</option>
+                    <option value="FT020-0088">FT020-0088</option>
+                    <option value="PITSTOP NORTH">PITSTOP NORTH</option>
+                </select>
+
+                <!-- Inputan Baru -->
+                <label>Tinggi Tera (mm / cm):</label>
+                <input type="number" step="any" name="tinggi_tera" placeholder="Misal: 1500" required>
+
+                <label>Nama/Deskripsi Barang:</label>
+                <input type="text" name="nama_barang" placeholder="Misal: Biosolar, Meditran SX" required>
+
+                <label>Stok di Sistem (Liter/Kg):</label>
+                <input type="number" step="any" name="stok_sistem" required>
+
+                <!-- Pengganti Stok Aktual -->
+                <label>Stock Fisik (Liter/Kg):</label>
+                <input type="number" step="any" name="stock_fisik" required>
+
+                <button type="submit">💾 Simpan Data</button>
+            </div>
+        </form>
+        
+        <a href="/" class="back-link">⬅ Kembali ke Menu Utama</a>
+    </div>
+
+    <script>
+        function munculkanShift() {
+            var tanggal = document.getElementById("inputTanggal").value;
+            if (tanggal !== "") {
+                document.getElementById("bungkusShift").style.display = "block";
+            }
+        }
+
+        function munculkanSisaForm() {
+            var shift = document.getElementById("inputShift").value;
+            if (shift !== "") {
+                document.getElementById("bungkusSisaForm").style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>

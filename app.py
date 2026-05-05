@@ -1,75 +1,67 @@
+from flask import Flask, render_template, request
 import csv
 import os
 from datetime import datetime
 
-def input_stock_fuel_oil():
-    # Nama file penyimpanan
-    nama_file = 'laporan_stock_fuel_oil.csv'
-    file_baru = not os.path.isfile(nama_file)
+app = Flask(__name__)
 
-    # Membuka file CSV untuk menambahkan data
-    with open(nama_file, mode='a', newline='', encoding='utf-8') as file:
+CSV_FILE = 'laporan_stock_fuel_oil.csv'
+
+def save_to_csv(data):
+    file_baru = not os.path.isfile(CSV_FILE)
+    with open(CSV_FILE, mode='a', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
-        
-        # Header tabel khusus Fuel & Oil
+        # Menambahkan kolom Tinggi Tera dan mengganti nama Stok Aktual menjadi Stock Fisik
         if file_baru:
-            writer.writerow(['Waktu Input', 'Shift', 'ID Tangki/Lokasi', 'Kategori', 'Deskripsi Barang', 'Stok Sistem (Liter)', 'Stok Aktual (Liter)', 'Selisih (Liter)', 'Status'])
+            writer.writerow(['Waktu Input Sistem', 'Tanggal Stock', 'Shift', 'ID Tangki', 'Tinggi Tera', 'Kategori', 'Deskripsi Barang', 'Stok Sistem', 'Stock Fisik', 'Selisih', 'Status'])
+        writer.writerow(data)
 
-        print("="*55)
-        print("     PROGRAM STOCK TAKING FUEL & OIL (SOUNDING)")
-        print("="*55)
-        
-        # Input shift biasanya berlaku untuk satu sesi pendataan penuh
-        shift = input("Masukkan Shift Saat Ini (Siang/Malam) : ")
-        print("\n* Ketik 'exit' pada ID Tangki untuk mengakhiri sesi.\n")
+@app.route('/')
+def index():
+    return render_template('index.html')
 
-        while True:
-            tangki = input("Masukkan ID Tangki / Lokasi : ")
-            
-            if tangki.lower() == 'exit':
-                break
+@app.route('/input/<kategori>', methods=['GET', 'POST'])
+def input_data(kategori):
+    nama_kategori = "Fuel (Bahan Bakar)" if kategori == 'fuel' else "Oil & Grease (Pelumas)"
 
-            # Memilih kategori
-            print("  [1] Fuel (Bahan Bakar)   [2] Oil (Pelumas)")
-            pilihan_kat = input("  Pilih Kategori (1/2)      : ")
-            kategori = "Fuel" if pilihan_kat == '1' else "Oil"
+    if request.method == 'POST':
+        # Mengambil data dari form HTML
+        tanggal = request.form['tanggal']
+        shift = request.form['shift']
+        tangki = request.form['tangki']
+        tinggi_tera = float(request.form['tinggi_tera'])  # Kolom baru
+        nama_barang = request.form['nama_barang']
+        stok_sistem = float(request.form['stok_sistem'])
+        stock_fisik = float(request.form['stock_fisik'])  # Pengganti stok_aktual
 
-            nama_barang = input(f"Masukkan Jenis {kategori} (misal: Biosolar, Meditran) : ")
-            
-            # Memastikan input berupa angka (menggunakan float untuk mengakomodasi desimal)
-            try:
-                stok_sistem = float(input("Stok di Sistem (Liter)      : "))
-                # Stok aktual untuk fuel biasanya didapat dari hasil konversi sounding (dipstick)
-                stok_aktual = float(input("Stok Aktual / Sounding (L)  : "))
-            except ValueError:
-                print("-> ERROR: Masukkan angka yang valid! (Gunakan tanda titik '.' untuk desimal)\n")
-                continue
+        # Menghitung selisih
+        selisih = stock_fisik - stok_sistem
+        if selisih == 0:
+            status = "Balance"
+        elif selisih > 0:
+            status = "Surplus (Lebih)"
+        else:
+            status = "Losses (Kurang)"
 
-            # Menghitung selisih (Losses / Surplus)
-            selisih = stok_aktual - stok_sistem
-            
-            if selisih == 0:
-                status = "Balance"
-            elif selisih > 0:
-                status = "Surplus (Lebih)"
-            else:
-                status = "Losses (Kurang)"
+        waktu_sekarang = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-            # Mengambil waktu saat ini
-            waktu_sekarang = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        # Urutan penyimpanan data sesuai dengan header CSV baru
+        data_baru = [waktu_sekarang, tanggal, shift, tangki, tinggi_tera, nama_kategori, nama_barang, stok_sistem, stock_fisik, selisih, status]
+        save_to_csv(data_baru)
 
-            # Menyimpan data ke CSV
-            writer.writerow([waktu_sekarang, shift, tangki, kategori, nama_barang, stok_sistem, stok_aktual, selisih, status])
-            
-            print(f"[*] Berhasil disimpan! -> {tangki} | {nama_barang}")
-            # Format angka dibatasi 2 angka di belakang koma (.2f)
-            print(f"    Selisih: {selisih:.2f} Liter ({status})\n")
+        pesan_sukses = f"""
+        <div style="font-family: Arial; text-align: center; margin-top: 50px;">
+            <h2 style="color: green;">Data {tangki} ({nama_barang}) berhasil disimpan!</h2>
+            <p>Tanggal: {tanggal} | {shift}</p>
+            <p>Tinggi Tera: {tinggi_tera} | Selisih: <b>{selisih:.2f} ({status})</b></p>
+            <br>
+            <a href="/input/{kategori}" style="padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">Input Data Lagi</a>
+            <a href="/" style="padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;">Kembali ke Menu Awal</a>
+        </div>
+        """
+        return pesan_sukses
 
-    print("="*55)
-    print("Sesi Stock Taking Fuel & Oil Selesai.")
-    print(f"Laporan tersimpan di: {nama_file}")
-    print("="*55)
+    return render_template('form.html', kategori=kategori, nama_kategori=nama_kategori)
 
-# Menjalankan program utama
-if __name__ == "__main__":
-    input_stock_fuel_oil()
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
