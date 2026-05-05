@@ -4,27 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Input {{ nama_kategori }}</title>
+    <!-- BAGIAN STYLE (CSS): Mengatur warna, lebar, dan bentuk tampilan -->
     <style>
         body { font-family: Arial, sans-serif; background-color: #f4f7f6; padding: 20px; }
-        .form-container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .form-container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
         h2 { text-align: center; color: #333; }
         label { font-weight: bold; margin-top: 15px; display: block; color: #555; }
-        input, select { width: 100%; padding: 12px; margin-top: 5px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 15px; }
+        input[type="date"], select { width: 100%; padding: 12px; margin-top: 5px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 15px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 6px; text-align: center; vertical-align: middle; }
+        th { background-color: #f2f2f2; font-size: 14px; color: #333; }
+        td input { width: 95%; padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 3px; box-sizing: border-box; }
+        .nama-tangki { font-weight: bold; background-color: #f9f9f9; font-size: 14px; white-space: nowrap; }
+        
         button { width: 100%; padding: 14px; background-color: #28a745; color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; }
         button:hover { background-color: #218838; }
         .back-link { display: block; text-align: center; margin-top: 20px; text-decoration: none; color: #007bff; }
+        .info-teks { color: #d9534f; font-size: 13px; font-style: italic; margin-top: 5px; }
     </style>
 </head>
 <body>
     <div class="form-container">
         <h2>Data {{ nama_kategori }}</h2>
         
+        <!-- BAGIAN FORM: Tempat berkumpulnya inputan -->
         <form method="POST">
-            <!-- 1. Form Tanggal -->
+            
+            <!-- TAHAP 1: FORM TANGGAL -->
             <label>Tanggal Stock Taking:</label>
             <input type="date" name="tanggal" id="inputTanggal" required onchange="munculkanShift()">
 
-            <!-- 2. Form Shift -->
+            <!-- TAHAP 2: FORM SHIFT (Awalnya disembunyikan pakai 'display: none') -->
             <div id="bungkusShift" style="display: none;">
                 <label>Pilih Shift:</label>
                 <select name="shift" id="inputShift" required onchange="munculkanSisaForm()">
@@ -34,55 +45,115 @@
                 </select>
             </div>
 
-            <!-- 3. Sisa Form (Termasuk List Tangki, Tinggi Tera, dan Stock Fisik) -->
-            <div id="bungkusSisaForm" style="display: none;">
+            <!-- TAHAP 3: TABEL TANGKI (Juga awalnya disembunyikan) -->
+            <div id="bungkusSisaForm" style="display: none; overflow-x: auto;">
+                <label>Input Data Tangki:</label>
+                <p class="info-teks">* Isi baris pada tangki yang dilakukan pengecekan saja.</p>
                 
-                <!-- Pilihan Tangki Dropdown -->
-                <label>Pilih ID Tangki / Lokasi:</label>
-                <select name="tangki" required>
-                    <option value="" disabled selected>-- Pilih Tangki --</option>
-                    <option value="FT020-0057">FT020-0057</option>
-                    <option value="FT020-0073">FT020-0073</option>
-                    <option value="FT020-0084">FT020-0084</option>
-                    <option value="FT020-0085">FT020-0085</option>
-                    <option value="FT020-0087">FT020-0087</option>
-                    <option value="FT020-0088">FT020-0088</option>
-                    <option value="PITSTOP NORTH">PITSTOP NORTH</option>
-                </select>
+                <table>
+                    <tr>
+                        <th>ID Tangki</th>
+                        <th>Nama Fuelman</th> <!-- Tambahan Judul Kolom -->
+                        <th>Nama Barang</th>
+                        <th>Stok Sistem (L)</th>
+                        <th>Tinggi Tera (mm)</th>
+                        <th>Stock Fisik (L)</th>
+                    </tr>
 
-                <!-- Inputan Baru -->
-                <label>Tinggi Tera (mm / cm):</label>
-                <input type="number" step="any" name="tinggi_tera" placeholder="Misal: 1500" required>
+                    <!-- Baris FT020-0057 -->
+                    <tr>
+                        <td class="nama-tangki">FT020-0057<input type="hidden" name="tangki[]" value="FT020-0057"></td>
+                        <td><input type="text" name="nama_fuelman[]" placeholder="Nama petugas"></td>
+                        <td><input type="text" name="nama_barang[]" placeholder="Jenis barang"></td>
+                        <td><input type="number" step="any" name="stok_sistem[]" placeholder="0"></td>
+                        <td><input type="number" step="any" name="tinggi_tera[]" placeholder="0"></td>
+                        <td><input type="number" step="any" name="stock_fisik[]" placeholder="0"></td>
+                    </tr>
+                    
+                    <!-- Baris FT020-0073 -->
+                    <tr>
+                        <td class="nama-tangki">FT020-0073<input type="hidden" name="tangki[]" value="FT020-0073"></td>
+                        <td><input type="text" name="nama_fuelman[]"></td>
+                        <td><input type="text" name="nama_barang[]"></td>
+                        <td><input type="number" step="any" name="stok_sistem[]"></td>
+                        <td><input type="number" step="any" name="tinggi_tera[]"></td>
+                        <td><input type="number" step="any" name="stock_fisik[]"></td>
+                    </tr>
+                    
+                    <!-- Baris FT020-0084 -->
+                    <tr>
+                        <td class="nama-tangki">FT020-0084<input type="hidden" name="tangki[]" value="FT020-0084"></td>
+                        <td><input type="text" name="nama_fuelman[]"></td>
+                        <td><input type="text" name="nama_barang[]"></td>
+                        <td><input type="number" step="any" name="stok_sistem[]"></td>
+                        <td><input type="number" step="any" name="tinggi_tera[]"></td>
+                        <td><input type="number" step="any" name="stock_fisik[]"></td>
+                    </tr>
 
-                <label>Nama/Deskripsi Barang:</label>
-                <input type="text" name="nama_barang" placeholder="Misal: Biosolar, Meditran SX" required>
+                    <!-- Baris FT020-0085 -->
+                    <tr>
+                        <td class="nama-tangki">FT020-0085<input type="hidden" name="tangki[]" value="FT020-0085"></td>
+                        <td><input type="text" name="nama_fuelman[]"></td>
+                        <td><input type="text" name="nama_barang[]"></td>
+                        <td><input type="number" step="any" name="stok_sistem[]"></td>
+                        <td><input type="number" step="any" name="tinggi_tera[]"></td>
+                        <td><input type="number" step="any" name="stock_fisik[]"></td>
+                    </tr>
 
-                <label>Stok di Sistem (Liter/Kg):</label>
-                <input type="number" step="any" name="stok_sistem" required>
+                    <!-- Baris FT020-0087 -->
+                    <tr>
+                        <td class="nama-tangki">FT020-0087<input type="hidden" name="tangki[]" value="FT020-0087"></td>
+                        <td><input type="text" name="nama_fuelman[]"></td>
+                        <td><input type="text" name="nama_barang[]"></td>
+                        <td><input type="number" step="any" name="stok_sistem[]"></td>
+                        <td><input type="number" step="any" name="tinggi_tera[]"></td>
+                        <td><input type="number" step="any" name="stock_fisik[]"></td>
+                    </tr>
 
-                <!-- Pengganti Stok Aktual -->
-                <label>Stock Fisik (Liter/Kg):</label>
-                <input type="number" step="any" name="stock_fisik" required>
+                    <!-- Baris FT020-0088 -->
+                    <tr>
+                        <td class="nama-tangki">FT020-0088<input type="hidden" name="tangki[]" value="FT020-0088"></td>
+                        <td><input type="text" name="nama_fuelman[]"></td>
+                        <td><input type="text" name="nama_barang[]"></td>
+                        <td><input type="number" step="any" name="stok_sistem[]"></td>
+                        <td><input type="number" step="any" name="tinggi_tera[]"></td>
+                        <td><input type="number" step="any" name="stock_fisik[]"></td>
+                    </tr>
 
-                <button type="submit">💾 Simpan Data</button>
+                    <!-- Baris PITSTOP NORTH -->
+                    <tr>
+                        <td class="nama-tangki">PITSTOP NORTH<input type="hidden" name="tangki[]" value="PITSTOP NORTH"></td>
+                        <td><input type="text" name="nama_fuelman[]"></td>
+                        <td><input type="text" name="nama_barang[]"></td>
+                        <td><input type="number" step="any" name="stok_sistem[]"></td>
+                        <td><input type="number" step="any" name="tinggi_tera[]"></td>
+                        <td><input type="number" step="any" name="stock_fisik[]"></td>
+                    </tr>
+
+                </table>
+
+                <button type="submit">💾 Simpan Semua Data</button>
             </div>
         </form>
         
         <a href="/" class="back-link">⬅ Kembali ke Menu Utama</a>
     </div>
 
+    <!-- BAGIAN SCRIPT (JAVASCRIPT): Mengontrol interaksi klik dan form -->
     <script>
+        // Fungsi untuk mengecek jika inputan tanggal sudah diisi
         function munculkanShift() {
             var tanggal = document.getElementById("inputTanggal").value;
             if (tanggal !== "") {
-                document.getElementById("bungkusShift").style.display = "block";
+                document.getElementById("bungkusShift").style.display = "block"; // Munculkan pilihan shift
             }
         }
 
+        // Fungsi untuk mengecek jika pilihan shift sudah dipilih
         function munculkanSisaForm() {
             var shift = document.getElementById("inputShift").value;
             if (shift !== "") {
-                document.getElementById("bungkusSisaForm").style.display = "block";
+                document.getElementById("bungkusSisaForm").style.display = "block"; // Munculkan tabel tangki
             }
         }
     </script>
